@@ -1,0 +1,4 @@
+name: rust-install
+type: shell
+commands:
+  - rustup install stable

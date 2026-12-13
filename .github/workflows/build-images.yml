@@ -1,0 +1,40 @@
+name: 'VIB Image Build'
+
+on:
+  push:
+    branches: [ "main" ]
+    tags:
+      - "*"
+  workflow_dispatch:
+  pull_request:
+  schedule:
+    # Tuesdays 06:00 UTC, after vos-ci-building has refreshed its builder image
+    # (Mon 02:00) and its prebuilt releases (Mon 06:00; GitHub often starts cron runs hours late). Scheduled
+    # runs only build when the base image changed (see check_update in
+    # vib-build.yml, which also tracks the latest Tailscale release); every
+    # other trigger always builds.
+    - cron: '0 6 * * 2'
+
+jobs:
+  image:
+    name: ${{ matrix.variant.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # One entry per image. Add a line here to add an image.
+        variant:
+          # "defines" are extra cpp flags for scripts/gen-recipe.sh,
+          # e.g. -DNV580 or -DBASE_IMAGE=ghcr.io/vanilla-os/core:latest
+          - { name: default, image: development, defines: "" }
+    # A called workflow can only use permissions granted here.
+    permissions:
+      contents: write # Allow actions to create a digest
+      actions: read # find the last successful run and download its digest artifact
+      packages: write # Allow pushing images to GHCR
+      attestations: write # To create and write attestations
+      id-token: write # Additional permissions for the persistence of the attestations
+    uses: ./.github/workflows/vib-build.yml
+    with:
+      name: ${{ matrix.variant.name }}
+      image: ${{ matrix.variant.image }}
+      defines: ${{ matrix.variant.defines }}

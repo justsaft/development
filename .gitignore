@@ -1,0 +1,11 @@
+# Ignore Vib directories
+Containerfile*
+downloads/*
+plugins/*
+sources/*
+
+**/.DS_Store
+**/._*
+
+out.*.yml
+out.modules/

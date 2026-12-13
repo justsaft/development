@@ -1,0 +1,20 @@
+name: brew-installations
+type: shell
+commands:
+- su - linuxbrew -c brew install -y opencode t3-code codex glab gh
+
+modules:
+- name: brew-setup
+  type: shell
+  commands:
+    - DEBIAN_FRONTEND=noninteractive
+    - apt-get update
+    - apt-get install -y --no-install-recommends -qq build-essential procps curl file git ca-certificates sudo
+    - rm -rf /var/lib/apt/lists/*
+    - useradd -m -s /bin/bash linuxbrew
+    - echo 'linuxbrew ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/linuxbrew
+    - cd /home/linuxbrew
+    - su - linuxbrew -c NONINTERACTIVE=1 /bin/bash -c \
+      "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    - export PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:${PATH}"
+    - echo 'eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"' >> /var/home/dev/.bashrc
