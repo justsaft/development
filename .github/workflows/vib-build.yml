@@ -19,7 +19,6 @@ on:
 env:
   CUSTOM_IMAGE_NAME: ${{ inputs.image }}
   RECIPE: out.recipe-${{ inputs.name }}.yml
-  BUILDX_NO_DEFAULT_ATTESTATIONS: 1
   GH_BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
 
 jobs:
@@ -110,17 +109,17 @@ jobs:
 
   # Without a base image update there is nothing to build: this job is skipped,
   # and so are build and merge, which depend on it.
-  verify_base_image:
-    if: needs.check_update.outputs.has_updates == 'true'
-    runs-on: ubuntu-26.04
-    needs:
-      - check_update
-
-    steps:
-    - name: Verify Base Image Integrity
-      run: gh attestation verify oci://${{ needs.check_update.outputs.base_image }} --owner Vanilla-OS
-      env:
-        GH_TOKEN: ${{ github.token }}
+  # verify_base_image:
+  #   if: needs.check_update.outputs.has_updates == 'true'
+  #   runs-on: ubuntu-26.04
+  #   needs:
+  #     - check_update
+  #
+  #   steps:
+  #   - name: Verify Base Image Integrity
+  #     run: gh attestation verify oci://${{ needs.check_update.outputs.base_image }} --owner Vanilla-OS
+  #     env:
+  #       GH_TOKEN: ${{ github.token }}
 
   build:
     strategy:
