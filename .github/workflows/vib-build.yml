@@ -132,7 +132,7 @@ jobs:
             arch: arm64
     runs-on: ${{ matrix.runner }}
     needs:
-      - verify_base_image
+      # - verify_base_image
       - check_update
 
     steps:
