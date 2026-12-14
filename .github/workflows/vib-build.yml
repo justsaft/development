@@ -81,7 +81,7 @@ jobs:
         run: |
           touch digest.txt
           mv digest.txt last_digest.txt
-          { skopeo inspect --raw docker://${{ env.BASE_IMAGE }} | sha256sum } > digest.txt
+          skopeo inspect --raw docker://${{ env.BASE_IMAGE }} | sha256sum > digest.txt
           echo Old digest is: $(cat last_digest.txt)
           echo New digest is: $(cat digest.txt)
           echo "HAS_UPDATES=$(cmp -s digest.txt last_digest.txt; echo $?)" >> "$GITHUB_ENV"
